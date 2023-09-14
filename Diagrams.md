@@ -1,5 +1,5 @@
 ```mermaid
-flowchart TD
+graph TD
     A(fa:fa-user Téléverbier SA) -->|Contains| B(fa:fa-user Bruson)
     A -->|Sectorizes| B
     A -->|Contains| C(fa:fa-user Verbier)
