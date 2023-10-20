@@ -1,52 +1,28 @@
 See https://github.com/thingsboard/thingsboard/blob/66d4f010e86ab781304ba76c4aa8da91168d4ab5/ui-ngx/src/app/modules/home/components/widget/lib/entity/entities-table-widget.component.html
 
 ```html
-<section class="device-details-root">
-    <div class="device-details-title">
-        <div class="device-details-left">
-            <div class="device-details-chevron"></div>
-            <img src="https://placehold.co/35x50/orange/white.png" alt="">
-            <div class="device-details-name">
-                <p>Pompe à chaleur air-eau 1</p>
-                <p>ID 202390</p>
-            </div>
-        </div>
-        <div class="device-details-right">
-            <p>Commandes</p>
-        </div>
-    </div>
-    <div class="device-details-informations">
-        <div class="device-details-informations-grid">
-            <div *ngFor="let telemetry of (telemetries$ | async)">
-                <p>{{ telemetry.label }}</p>
-                <p>{{ telemetry.value }} {{ telemetry.unit }}</p>
-            </div>
-            <div>
-                <p>Température</p>
-                <p>30.2 °C</p>
-            </div>
-            <div>
-                <p>Consigne</p>
-                <p>33.5 °C</p>
-            </div>
-            <div>
-                <p>Production</p>
-                <p>0 kWh</p>
-            </div>
-            <div>
-                <p>Criticité</p>
-                <div class="device-details-criticite">
-                    <div class="device-details-point" style="background: #FF4B00;"></div>
-                    <p class="device-details-criticite">Critique</p>
-                </div>
-            </div>
-            <div>
-                <p>Mode</p>
-                <p>Protection</p>
-            </div>
-        </div>
-    </div>
-</section>
+<!-- Exposing maxPages$ to the template using *ngIf and local variable -->
+<div *ngIf="maxPages$ | async as maxPages">
+
+  <!-- Display Paginated Items -->
+  <div *ngFor="let item of paginatedItems$ | async">{{ item.label }} {{ item.value }}</div>
+
+  <!-- Pagination Controls -->
+  <div class="pagination-controls">
+    <button (click)="currentPage.next(1)" [disabled]="currentPage.value === 1">First</button>
+    <button (click)="currentPage.next(currentPage.value - 1)" [disabled]="currentPage.value === 1">Previous</button>
+    <span>Page {{currentPage.value}} of {{maxPages}}</span>
+    <button (click)="currentPage.next(currentPage.value + 1)" [disabled]="currentPage.value === maxPages">Next</button>
+    <button (click)="currentPage.next(maxPages)" [disabled]="currentPage.value === maxPages">Last</button>
+  </div>
+
+  <!-- Jump to Specific Page -->
+  <div class="jump-controls">
+    <input type="number" [(ngModel)]="jumpPage" min="1" [max]="maxPages">
+    <button (click)="goToPage(jumpPage)">Go</button>
+  </div>
+
+</div>
 ```
 
 ```js
