@@ -1,3 +1,148 @@
+## Initial version
+```javascript
+let $injector = widgetContext.$scope.$injector;
+let customDialog = $injector.get(widgetContext.servicesMap
+    .get('customDialog'));
+let entityService = $injector.get(widgetContext.servicesMap
+    .get('entityService'));
+let assetService = $injector.get(widgetContext.servicesMap
+    .get('assetService'));
+let deviceService = $injector.get(widgetContext.servicesMap
+    .get('deviceService'));
+let attributeService = $injector.get(widgetContext
+    .servicesMap.get('attributeService'));
+let entityRelationService = $injector.get(widgetContext
+    .servicesMap.get('entityRelationService'));
+
+openEditEntityDialog();
+
+function openEditEntityDialog() {
+    customDialog.customDialog(htmlTemplate,
+        EditEntityDialogController).subscribe();
+}
+
+function EditEntityDialogController(instance) {
+    let vm = instance;
+
+    vm.entityName = entityName;
+    vm.entityLabel = entityLabel;
+    vm.entityType = entityId.entityType;
+    vm.attributes = {};
+    vm.entity = {};
+    vm.commands = [{
+        "label": "Dummy command",
+        "attributeKey": "_DUMMY_COMMAND",
+        "value": "dummyValue"
+    }];
+
+    getEntityInfo();
+
+    vm.cancel = function() {
+        vm.dialogRef.close(null);
+    };
+
+    function getEntityAttributes(attributes) {
+        for (var i = 0; i < attributes.length; i++) {
+            if (attributes[i].key === 'COMMAND_MAPPING') {
+                let commands = JSON.parse(attributes[i]
+                    .value);
+                for (const [commandKey,
+                        commandValue
+                    ] of Object.entries(
+                        commands)) {
+                    vm.commands.push({
+                        "label": commandKey,
+                        "attributeKey": commandKey,
+                        "value": commandValue
+                    });
+                }
+            } else {
+                vm.attributes[attributes[i].key] =
+                    attributes[i].value;
+            }
+        }
+    }
+
+    function getEntityInfo() {
+        widgetContext.rxjs.forkJoin([
+            attributeService.getEntityAttributes(
+                entityId, 'SERVER_SCOPE'),
+            entityService.getEntity(entityId
+                .entityType, entityId.id)
+        ]).subscribe(
+            function(data) {
+                getEntityAttributes(data[0]);
+                vm.entity = data[1];
+            }
+        );
+    }
+
+    vm.executeCommand = function(command) {
+        let attributeUpdate = [{
+            key: command.attributeKey,
+            value: command.value
+        }];
+
+        attributeService.saveEntityAttributes(entityId,
+                "SERVER_SCOPE", attributeUpdate)
+            .subscribe(() => {
+                // Handle success, maybe refresh attributes or provide feedback to the user
+            }, error => {
+                // Handle error
+            });
+    };
+}
+```
+
+```html
+<mat-toolbar fxLayout="row" color="primary">
+    <h2>Send command to {{entityLabel}}</h2>
+    <span fxFlex></span>
+    <button mat-icon-button (click)="cancel()"
+        type="button">
+        <mat-icon class="material-icons">close</mat-icon>
+    </button>
+</mat-toolbar>
+<mat-progress-bar color="warn" mode="indeterminate"
+    *ngIf="isLoading$ | async">
+</mat-progress-bar>
+
+---
+<div fxLayout="column" *ngIf="commands.length > 0">
+    <h3>Commands</h3>
+    <div fxLayout="row" fxLayoutGap="8px"
+        fxLayout.xs="column" fxLayoutGap.xs="0">
+        <button mat-raised-button
+            *ngFor="let command of commands"
+            (click)="executeCommand(command)">
+            {{command.label}}
+        </button>
+    </div>
+</div>
+
+<div mat-dialog-actions fxLayout="row"
+    fxLayoutAlign="end center">
+    <button mat-button color="primary" type="button"
+        [disabled]="(isLoading$ | async)" (click)="cancel()"
+        cdkFocusInitial>
+        Cancel
+    </button>
+</div>
+```
+
+```css
+.edit-entity-form .boolean-value-input {
+    padding-left: 5px;
+}
+
+.edit-entity-form .boolean-value-input .checkbox-label {
+    color: rgba(0,0,0,0.54);
+    font-size: 12px;
+}
+```
+
+## New version
+
 ```javascript
 let $injector = widgetContext.$scope.$injector;
 let customDialog = $injector.get(widgetContext.servicesMap
